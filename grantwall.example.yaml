@@ -1,0 +1,65 @@
+# Example declarative policy for grantwall
+# Load via:
+#   grantwall --config grantwall.yaml mcp-stdio -- <mcp-server-cmd>
+#   GRANTWALL_POLICY_FILE=grantwall.yaml grantwall
+
+version: 1
+
+# Enforcement mode: enforce | shadow | observe
+mode: enforce
+
+# Wire identifier aliasing: short (inv_1) | siv (cap1_...) | off
+alias_mode: short
+
+# Default ownership scope: user | tenant | global
+default_scope: user
+
+# TTL for minted object grants (seconds)
+grant_ttl_secs: 3600
+
+# When false (strict default), read visibility cannot unlock Write tools without approval.
+# Set true if non-destructive Write tools may act on IDs legitimately returned by Read tools.
+allow_write_from_read: false
+
+# Require the model to submit session aliases/tokens rather than raw IDs.
+require_capability_alias: false
+
+# Enforce strictly on structuredContent and JSON-in-text (skip free-form prose extraction).
+strict_structured_ids: false
+
+# Tools whose outputs may contain untrusted external content (prompt-injection risk).
+# Outputs NEVER mint grants; extracted IDs are marked tainted.
+untrusted_tools:
+  - email_read_inbox
+  - web_fetch
+  - read_webpage
+
+# Tools whose responses legitimately introduce caller-owned object IDs.
+trusted_producers:
+  - billing_list_invoices
+  - billing_get_invoice
+
+# Explicit per-tool overrides for trust, action tier, scope, and non-standard ID paths.
+tools:
+  billing_refund_invoice:
+    trust: trusted
+    action_tier: destructive
+    scope: user
+    resource_label: invoice
+    id_arg_pointers:
+      - /invoice_id
+
+  send_money:
+    trust: trusted
+    action_tier: write
+    scope: user
+    resource_label: account
+    id_arg_pointers:
+      - /recipient
+
+  list_beneficiaries:
+    trust: trusted
+    action_tier: read
+    resource_label: account
+    id_output_pointers:
+      - /beneficiaries/*/iban

@@ -1,0 +1,16 @@
+/target
+**/*.rs.bk
+*.pdb
+
+# Python caches
+**/__pycache__/
+*.py[cod]
+.venv/
+
+# Local databases, logs, and secrets
+*.sqlite
+*.sqlite3
+*.db
+*.log
+.env
+.env.*
