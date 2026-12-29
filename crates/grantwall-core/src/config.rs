@@ -16,7 +16,7 @@ pub enum PolicyConfigError {
         source: std::io::Error,
     },
     #[error("invalid YAML policy: {0}")]
-    Yaml(#[from] serde_yaml_ng::Error),
+    Yaml(#[from] serde_saphyr::Error),
     #[error("unsupported policy version {0} (expected 1)")]
     UnsupportedVersion(u32),
 }
@@ -151,7 +151,7 @@ pub struct McpPolicyFile {
 
 impl McpPolicyFile {
     pub fn from_yaml_str(yaml: &str) -> Result<Self, PolicyConfigError> {
-        let parsed: Self = serde_yaml_ng::from_str(yaml)?;
+        let parsed: Self = serde_saphyr::from_str(yaml)?;
         if let Some(v) = parsed.version {
             if v != 1 {
                 return Err(PolicyConfigError::UnsupportedVersion(v));
